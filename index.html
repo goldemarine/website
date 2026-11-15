@@ -48,7 +48,7 @@
   .meta { margin:26px 0 24px; color:var(--muted); }
   .meta b { color:var(--ink); }
   .excerpt { margin:0 0 14px; }
-  .content p { margin:0 0 1.3em; line-height:1.85; font-size:16px; }
+  .content p { margin:0 0 1.3em; line-height:1.85; font-size:16px; text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto; }
   .foot { display:flex; justify-content:space-between; color:var(--muted); }
   .foot a { margin-left:8px; text-decoration:none; display:inline-block; transition:transform .5s var(--ease), color .3s ease; }
   .foot a:hover { transform:translateY(-2px); color:var(--ink); }
@@ -61,6 +61,7 @@
   .home a:hover { opacity:.5; }
   footer { margin-top:56px; padding:0 0 44px; text-align:center; font-size:13px; color:var(--ink); }
   @media (max-width:600px) { .social a { margin-left:10px; } main { padding:0; } }
+  @media (max-width:600px) { .content p { text-align:left; } }
 
   @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
