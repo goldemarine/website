@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Blog</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root { --ink:#000; --text:#333; --muted:#555; --bg:#fff; --ease:cubic-bezier(.22,1,.36,1); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Merriweather',serif; font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  a:focus-visible { outline:2px solid var(--ink); outline-offset:4px; border-radius:2px; }
+  .wrap { max-width:950px; margin:0 auto; padding:0 20px; }
+
+  /* Masuk halus saat pertama dibuka */
+  .rise { opacity:0; }
+  .ready .rise { animation:rise 1.1s var(--ease) var(--d,0s) both; }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+
+  header { text-align:center; padding:28px 0 10px; }
+  header h1 { margin:0; font-family:'Montserrat',sans-serif; font-weight:700; font-size:clamp(32px,7vw,64px); letter-spacing:.5px; text-transform:uppercase; line-height:1.1; }
+  header h1 a { text-decoration:none; color:var(--ink); }
+  .tagline { margin:8px 0 0; font-family:'Montserrat',sans-serif; font-size:clamp(18px,3.5vw,32px); color:var(--ink); }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:22px 0 0; }
+  nav a { text-decoration:none; color:var(--ink); transition:opacity .4s var(--ease); }
+  nav a:hover { opacity:.5; }
+  .social a { margin-left:16px; font-size:17px; display:inline-block; transition:transform .5s var(--ease), opacity .4s var(--ease); }
+  .social a:hover { transform:translateY(-3px) scale(1.12); opacity:.7; }
+
+  main { padding:0 4%; min-height:300px; transition:opacity .26s ease, transform .26s ease; }
+  main.out { opacity:0; transform:translateY(-8px); }
+
+  /* Muncul halus saat di-scroll */
+  .reveal { opacity:0; transform:translateY(24px); filter:blur(4px);
+    transition:opacity .9s ease, transform .9s var(--ease), filter .9s ease; }
+  .reveal.in { opacity:1; transform:none; filter:none; }
+
+  .post { padding-top:44px; }
+  .title { margin:0; font-family:'Montserrat',sans-serif; font-weight:700; font-size:clamp(26px,5vw,44px); line-height:1.3; color:var(--text); }
+  .title a { text-decoration:none; background:linear-gradient(currentColor,currentColor) 0 100% / 0 2px no-repeat;
+    transition:background-size .6s var(--ease); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .title a:hover { background-size:100% 2px; }
+  .meta { margin:26px 0 24px; color:var(--muted); }
+  .meta b { color:var(--ink); }
+  .excerpt { margin:0 0 14px; }
+  .content p { margin:0 0 1.3em; line-height:1.85; font-size:16px; }
+  .foot { display:flex; justify-content:space-between; color:var(--muted); }
+  .foot a { margin-left:8px; text-decoration:none; display:inline-block; transition:transform .5s var(--ease), color .3s ease; }
+  .foot a:hover { transform:translateY(-2px); color:var(--ink); }
+  .foot .more { color:var(--ink); margin:0; text-decoration:none;
+    background:linear-gradient(currentColor,currentColor) 0 100% / 100% 1px no-repeat; transition:background-size .5s var(--ease); }
+  .foot .more:hover { background-size:0 1px; background-position:100% 100%; transform:none; }
+  .empty { padding:60px 0; text-align:center; color:var(--muted); }
+  .home { text-align:center; margin:70px 0 0; }
+  .home a { text-decoration:none; transition:opacity .4s var(--ease); }
+  .home a:hover { opacity:.5; }
+  footer { margin-top:56px; padding:0 0 44px; text-align:center; font-size:13px; color:var(--ink); }
+  @media (max-width:600px) { .social a { margin-left:10px; } main { padding:0; } }
+
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .rise, .reveal { opacity:1 !important; transform:none !important; filter:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="rise" style="--d:0s"><a href="./" id="judul"></a></h1>
+    <p class="tagline rise" id="tagline" style="--d:.12s"></p>
+  </header>
+  <nav class="rise" style="--d:.24s">
+    <a href="./">BERANDA</a>
+    <div class="social" id="social"></div>
+  </nav>
+  <main id="main"></main>
+  <div class="home"><a href="./">Beranda</a></div>
+  <footer id="copy"></footer>
+</div>
+
+<script>
+// GANTI dengan URL Web App dari Apps Script (yang berakhiran /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbxR6QH5Y9DWd4EWJb8NL9OofK-S09UzTCgIUIWmtSDP1NJvT4iDz9Kk9HxbpcMImSgQ/exec';
+
+const $ = (id) => document.getElementById(id);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tgl = (ms) => ms ? new Date(ms).toLocaleDateString('id-ID',
+  { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const para = (t) => t.split(/\n\s*\n/).map((p) =>
+  '<p>' + esc(p.trim()).replace(/\n/g, '<br>') + '</p>').join('');
+const excerpt = (t) => {
+  const s = t.replace(/\s+/g, ' ').trim();
+  return s.length <= 300 ? s : s.slice(0, 300).replace(/\s+\S*$/, '') + '...';
+};
+const ICONS = { github: 'github', linkedin: 'linkedin-in', instagram: 'instagram',
+  twitter: 'x-twitter', youtube: 'youtube' };
+const meta = (p) => 'on <b>' + esc(tgl(p.tanggal)) + '</b>' +
+  (p.kategori ? ' in <b>' + esc(p.kategori) + '</b>' : '');
+
+let DATA = null;
+
+function renderHeader() {
+  const s = DATA.settings || {};
+  $('judul').textContent = s.judul || 'Blog';
+  $('tagline').textContent = s.tagline || '';
+  $('copy').textContent = '\u00A9 ' + new Date().getFullYear() + ' ' + (s.judul || '');
+  $('social').innerHTML = Object.keys(ICONS)
+    .filter((k) => /^https?:\/\//.test(s[k] || ''))
+    .map((k) => '<a href="' + esc(s[k]) + '" target="_blank" rel="noopener"><i class="fa-brands fa-' + ICONS[k] + '"></i></a>')
+    .join('');
+  document.body.classList.add('ready'); // jalankan animasi masuk header
+}
+
+function renderView(instant) {
+  const s = DATA.settings || {};
+  const posts = DATA.posts || [];
+  const slug = new URLSearchParams(location.search).get('p');
+  const base = location.origin + location.pathname;
+  let html = '';
+
+  if (slug) {
+    const p = posts.find((x) => x.slug === slug);
+    if (p) {
+      document.title = p.judul + ' | ' + (s.judul || 'Blog');
+      html = '<article class="post"><h2 class="title reveal">' + esc(p.judul) + '</h2>' +
+        '<div class="meta reveal">' + meta(p) + '</div><div class="content reveal">' + para(p.isi) + '</div></article>';
+    } else {
+      document.title = s.judul || 'Blog';
+      html = '<p class="empty reveal">Tulisan tidak ditemukan. Kembali ke beranda untuk melihat semua tulisan.</p>';
+    }
+  } else {
+    document.title = s.judul || 'Blog';
+    html = posts.length ? posts.map((p) => {
+      const u = encodeURIComponent(base + '?p=' + p.slug);
+      const link = '?p=' + encodeURIComponent(p.slug);
+      return '<article class="post reveal"><h2 class="title"><a href="' + link + '">' + esc(p.judul) + '</a></h2>' +
+        '<div class="meta">' + meta(p) + '</div><p class="excerpt">' + esc(excerpt(p.isi)) + '</p>' +
+        '<div class="foot"><span>Share: ' +
+        '<a href="https://www.facebook.com/sharer/sharer.php?u=' + u + '" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i></a>' +
+        '<a href="https://twitter.com/intent/tweet?url=' + u + '" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i></a></span>' +
+        '<a class="more" href="' + link + '">Lebih lanjut</a></div></article>';
+    }).join('') : '<p class="empty reveal">Belum ada tulisan. Isi sheet Posts dan ubah status menjadi publish.</p>';
+  }
+  $('main').innerHTML = html;
+  setupReveal(instant);
+}
+
+function setupReveal(instant) {
+  const els = document.querySelectorAll('.reveal');
+  if (instant || reduce || !('IntersectionObserver' in window)) {
+    els.forEach((el) => el.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  els.forEach((el, i) => {
+    el.style.transitionDelay = i < 3 ? (i * 90) + 'ms' : '0ms';
+    io.observe(el);
+  });
+}
+
+// Pindah halaman tanpa reload: pudar keluar, ganti isi, lalu muncul halus
+function swap() {
+  const m = $('main');
+  if (reduce) { renderView(true); window.scrollTo(0, 0); return; }
+  m.classList.add('out');
+  setTimeout(() => {
+    renderView(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    m.classList.remove('out');
+  }, 260);
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a || !DATA || a.target === '_blank' || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const u = new URL(a.href, location.href);
+  if (u.origin !== location.origin || u.pathname !== location.pathname) return;
+  e.preventDefault();
+  if (u.search === location.search) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  history.pushState(null, '', u.pathname + u.search);
+  swap();
+});
+window.addEventListener('popstate', () => { if (DATA) swap(); });
+
+async function load() {
+  let raw = null, cached = null;
+  try { raw = localStorage.getItem('blog-data'); cached = JSON.parse(raw); } catch (e) {}
+  if (cached) { DATA = cached; renderHeader(); renderView(false); } // tampil cepat dari data lama
+  else { $('main').innerHTML = '<p class="empty">Memuat tulisan...</p>'; }
+
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    const fresh = JSON.stringify(data);
+    if (fresh === raw) return; // tidak ada perubahan, jangan render ulang
+    try { localStorage.setItem('blog-data', fresh); } catch (e) {}
+    DATA = data;
+    renderHeader();
+    renderView(!!cached);
+  } catch (e) {
+    if (!cached) $('main').innerHTML = '<p class="empty">Gagal memuat tulisan. Coba muat ulang halaman.</p>';
+  }
+}
+load();
+</script>
+</body>
+</html>
